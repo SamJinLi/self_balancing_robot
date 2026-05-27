@@ -13,7 +13,7 @@ void PIDController::setGains(float kp, float ki, float kd) {
   _kd = kd;
 }
 
-float PIDController::update(float setpoint, float actual) {
+int PIDController::update(float setpoint, float actual) {
   unsigned long now = micros();
   float dt = (now - _lastTime) / 1000000.0;
   if (dt > 0.05) dt = 0.05;
@@ -24,27 +24,32 @@ float PIDController::update(float setpoint, float actual) {
   
   _integral += _error * dt;
   // Anti-windup
-  float maxIntegral = 255.0 / _ki;
+  float maxIntegral = 80.0;
   if (_ki > 0) {
     _integral = constrain(_integral, -maxIntegral, maxIntegral);
   }
   float I = _ki * _integral;
   
-  _derivative = (_error - _lastError) / dt;
-  float D = _kd * _derivative;
+  _rawDerivative = (_error - _lastError) / dt;
+  static float filteredDerivative = 0;
+  // 一阶低通滤波，系数0.3~0.5
+  filteredDerivative = 0.7 * filteredDerivative + 0.3 * _rawDerivative;
+  float D = _kd * filteredDerivative;
   
   float output = P + I + D;
-  output = constrain(output, -255, 255);
+  output = constrain(output, -1.0, 1.0);
   
+  int pwmOutput = (int)(output * 255);
+
   _lastError = _error;
   _lastTime = now;
   
-  return output;
+  return pwmOutput;
 }
 
 void PIDController::reset() {
   _error = 0;
   _lastError = 0;
   _integral = 0;
-  _derivative = 0;
+  _rawDerivative = 0;
 }

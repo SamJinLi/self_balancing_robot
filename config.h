@@ -3,7 +3,7 @@
 #define CONFIG_H
 
 // PWM properties
-const int FREQ = 10000;           // 10 kHz PWM frequency
+const int FREQ = 1000;           // 10 kHz PWM frequency
 const int PWM_RESOLUTION = 8;     // 8-bit resolution (0-255)
 
 // Motor pins

@@ -38,7 +38,7 @@ void loop() {
   unsigned long now = millis();
   
   // Run control loop at 100 Hz (every 10ms)
-  if (now - lastControl >= 10) {
+  if (now - lastControl >= 4) {
     lastControl = now;
     
     // Update sensors
@@ -58,10 +58,10 @@ void loop() {
     static unsigned long lastPrint = 0;
     if (now - lastPrint >= 100) {
       lastPrint = now;
-      Serial.print("Angle: "); Serial.print(currentAngle, 3);
-      Serial.print(" rad | Output: "); Serial.print(motorOutput);
-      Serial.print(" | L_vel: "); Serial.print(getLeftVelocity(), 2);
-      Serial.print(" | R_vel: "); Serial.println(getRightVelocity(), 2);
+      Serial.print("Angle(rad):"); Serial.print(currentAngle, 3); Serial.print(",");
+      Serial.print("Output:"); Serial.print(motorOutput); Serial.print(",");
+      Serial.print("L_vel:"); Serial.print(getLeftVelocity(), 2); Serial.print(",");
+      Serial.print("R_vel:"); Serial.println(getRightVelocity(), 2);
     }
   }
 }
