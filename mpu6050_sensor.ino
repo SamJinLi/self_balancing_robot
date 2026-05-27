@@ -43,7 +43,7 @@ void updateMPU6050() {
   rollRate = g.gyro.y;
   
   // Accelerometer angle (radians)
-  float accelPitch = atan2(-a.acceleration.x, 
+  float accelPitch = atan2(a.acceleration.x, 
                            sqrt(a.acceleration.y * a.acceleration.y + 
                                 a.acceleration.z * a.acceleration.z));
   float accelRoll = atan2(a.acceleration.y, a.acceleration.z);
@@ -55,7 +55,7 @@ void updateMPU6050() {
   lastMPU6050Time = now;
 }
 
-float getPitch() { return -pitch; }
+float getPitch() { return pitch; }
 float getPitchRate() { return pitchRate; }
 float getRoll() { return roll; }
 float getRollRate() { return rollRate; }

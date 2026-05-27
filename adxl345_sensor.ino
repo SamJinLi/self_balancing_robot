@@ -18,11 +18,12 @@ static ADXL345Orientation orientation = {
 };
 
 void initADXL345() {
-  if (!accel.begin()) {
-    Serial.println("ADXL345 not found!");
-    available = false;
-    return;
-  }
+  // if (!accel.begin()) {
+  //   Serial.println("ADXL345 not found!");
+  //   available = false;
+  //   return;
+  // }
+  accel.begin();
   
   // 配置量程：±16G（适合自平衡车）
   accel.setRange(ADXL345_RANGE_16_G);
@@ -69,7 +70,7 @@ void updateADXL345() {
   
   // 计算俯仰角（弧度）
   // pitch = atan2(-accelX, sqrt(accelY² + accelZ²))
-  pitch = atan2(-accelX, sqrt(accelY * accelY + accelZ * accelZ));
+  pitch = atan2(accelX, sqrt(accelY * accelY + accelZ * accelZ));
   
   // 计算横滚角（弧度）
   // roll = atan2(accelY, accelZ)

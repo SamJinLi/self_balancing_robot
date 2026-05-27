@@ -2,7 +2,7 @@
 #include "config.h"
 #include "motor_control.h"
 #include "encoder_sensor.h"
-#include "mpu6050_sensor.h"
+#include "sensor_fusion.h"
 #include "pid_controller.h"
 
 // Create PID controller for balancing
@@ -19,7 +19,7 @@ void setup() {
   // Initialize all subsystems
   initMotors();
   initEncoders();
-  initMPU6050();
+  initSensorFusion(SENSOR_ADXL345_ONLY);
   
   Serial.println("Self-balancing robot ready!");
   Serial.println("Place robot upright and press any key to start...");
@@ -46,7 +46,7 @@ void loop() {
     updateEncoders();
     
     // Get current pitch angle (radians)
-    float currentAngle = getPitch();
+    float currentAngle = getFusedPitch();
     
     // Compute PID output
     motorOutput = balancePID.update(targetAngle, currentAngle);

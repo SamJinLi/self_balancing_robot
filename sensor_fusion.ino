@@ -4,8 +4,7 @@
 #include "mpu6050_sensor.h"
 #include "adxl345_sensor.h"  // 假设你会有这个
 
-static SensorType currentSensor = SENSOR_MPU6050_ONLY;
-static OrientationConfig orientation;
+static SensorType currentSensor = SENSOR_ADXL345_ONLY;
 static float fusedPitch = 0;
 static float fusedRoll = 0;
 static float fusedGyroX = 0;
@@ -13,8 +12,8 @@ static float fusedGyroX = 0;
 // 简单互补滤波（如果需要融合两个传感器）
 static void fuseSensors() {
   // 读取 MPU6050
-  float mpuPitch = getMPUPitch();     // 假设的原始读取函数
-  float mpuGyroX = getMPUGyroX();
+  float mpuPitch = getPitch();     // 假设的原始读取函数
+  float mpuGyroX = getGyroX();
   
   // 如果只用 MPU6050
   if (currentSensor == SENSOR_MPU6050_ONLY) {
@@ -39,10 +38,6 @@ static void fuseSensors() {
     fusedPitch = alpha * (fusedPitch + mpuGyroX * dt) + (1 - alpha) * adxlPitch;
     lastTime = micros();
   }
-  
-  // 应用方向校正
-  if (orientation.invertPitch) fusedPitch = -fusedPitch;
-  if (orientation.invertGyroX) fusedGyroX = -fusedGyroX;
 }
 
 // 公共接口
@@ -53,30 +48,16 @@ void initSensorFusion(SensorType type) {
     initMPU6050();
   }
   if (type == SENSOR_ADXL345_ONLY || type == SENSOR_FUSION_BOTH) {
-    // initADXL345();
+    initADXL345();
   }
-  
-  // 默认方向配置
-  orientation.invertPitch = false;
-  orientation.invertGyroX = false;
 }
 
-float getPitch() {
+float getFusedPitch() {
   fuseSensors();
   return fusedPitch;
 }
 
-float getGyroX() {
+float getFusedGyroX() {
   fuseSensors();
   return fusedGyroX;
-}
-
-void invertPitchDirection(bool invert) {
-  orientation.invertPitch = invert;
-  Serial.print("Pitch direction inverted: ");
-  Serial.println(invert ? "YES" : "NO");
-}
-
-void setOrientationConfig(const OrientationConfig& config) {
-  orientation = config;
 }
